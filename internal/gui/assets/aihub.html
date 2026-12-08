@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AiHub · 接入助手</title>
+<script src="boot.js"></script>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="aihub.css">
+<script src="aihub.js" defer></script>
+</head>
+<body class="hub">
+<div class="hub-top"><a href="/" class="hub-word">AiHub</a><a href="/?view=agents">返回工作台</a></div>
+<div id="hubWindowButtons" class="hub-window-buttons" hidden>
+  <button type="button" data-window="min" aria-label="最小化" title="最小化"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg></button>
+  <button type="button" data-window="max" aria-label="最大化" title="最大化"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5h9v9h-9z"/></svg></button>
+  <button type="button" data-window="close" aria-label="关闭窗口" title="关闭窗口"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m1.5 1.5 9 9m0-9-9 9"/></svg></button>
+</div>
+<main class="hub-main">
+  <div class="hub-intro"><p class="hub-kicker">接入助手</p><h1>一个入口，按任务选择模型。</h1>
+  <p>将模型池接入 AiHub，再让 IDE 和 Agent 使用统一的自动路由模型。</p></div>
+  <dl class="hub-facts"><div><dt>本机网关</dt><dd id="gateway">正在读取…</dd></div><div><dt>自动路由模型</dt><dd><code>group/aihub-auto</code></dd></div><div><dt>配置</dt><dd id="configured">正在读取…</dd></div></dl>
+  <form id="poolForm">
+    <section class="hub-section" aria-labelledby="poolTitle">
+      <div class="hub-section-head"><span class="hub-step">01</span><div><h2 id="poolTitle">连接模型池</h2><p>支持 Cursor BYOK 的对外 API，或提供模型列表的 OpenAI 兼容服务。</p></div></div>
+      <div class="hub-fields">
+        <label>服务地址<input id="poolUrl" type="url" value="http://127.0.0.1:61702/byok" required autocomplete="url" spellcheck="false"><small>Cursor BYOK 需先开启对外 API。服务地址可以包含 /v1。</small></label>
+        <label>API 密钥<input id="poolKey" type="password" autocomplete="off" placeholder="填写模型池的密钥" spellcheck="false"><small>密钥保存在本机配置中。使用无密钥服务时留空。</small></label>
+      </div>
+      <button type="button" id="discover" class="hub-primary">读取可用模型</button>
+      <p class="hub-feedback" id="poolStatus" role="status" aria-live="polite"></p>
+    </section>
+    <section class="hub-section" aria-labelledby="routeTitle">
+      <div class="hub-section-head"><span class="hub-step">02</span><div><h2 id="routeTitle">分配模型职责</h2><p>复杂任务使用高能力模型；简单任务和压缩使用经济模型。分类默认复用经济模型。</p></div></div>
+      <fieldset id="modelChoices" disabled>
+        <div class="hub-fields">
+          <label>高能力模型<select id="strong" required><option value="">先读取可用模型</option></select><small>架构设计、疑难调试、跨文件修改和规划。</small></label>
+          <label>经济模型<select id="fast" required><option value="">先读取可用模型</option></select><small>简短问答、小范围编辑、查询和上下文压缩。</small></label>
+        </div>
+        <label class="hub-classifier">分类模型<select id="classifier"><option value="">跟随经济模型</option></select><small>需支持指令遵循。分类也会产生少量调用费用。</small></label>
+        <button type="submit" class="hub-primary" id="save">保存自动路由</button>
+      </fieldset>
+      <p class="hub-feedback" id="routeStatus" role="status" aria-live="polite"></p>
+    </section>
+  </form>
+  <section class="hub-section" aria-labelledby="ideTitle">
+    <div class="hub-section-head"><span class="hub-step">03</span><div><h2 id="ideTitle">让 Agent 和 IDE 接入</h2><p>保存路由后，所有接入的客户端都选择 <strong>AiHub Auto</strong>。</p></div></div>
+    <div class="hub-client"><div><h3>Codex、Antigravity 与其他客户端</h3><p>在工作台的 Agents 页面选择已安装的客户端，并将模型设为 AiHub Auto。可自定义地址的客户端也可以连接上方本机网关。</p></div><a class="hub-secondary" href="/?view=agents">打开 Agents</a></div>
+    <div class="hub-client"><div><h3>Cursor 桌面版</h3><p>使用随包附带的协议适配引擎。先准备证书，再按提示信任证书并连接。连接或断开时可能重启 Cursor，请先保存工作。</p></div></div>
+    <div class="hub-actions"><button type="button" id="cursorStart">启动适配器</button><button type="button" id="cursorCert" disabled>准备证书</button><button type="button" id="cursorEnable" disabled>连接 Cursor</button><button type="button" id="cursorDisable" disabled>断开 Cursor</button><button type="button" id="cursorStop" disabled>停止适配器</button><button type="button" id="cursorRefresh">刷新状态</button></div>
+    <p class="hub-feedback" id="cursorStatus" role="status" aria-live="polite">适配器尚未启动。</p>
+    <pre class="hub-command" id="certCommand" hidden></pre>
+  </section>
+  <p class="hub-footnote">自动路由能减少高价模型的使用。实际 token 用量取决于任务、上下文和压缩效果，请在工作台的 Usage 页面查看记录。客户端是否可接入取决于其版本与协议支持。</p>
+</main>
+</body>
+</html>

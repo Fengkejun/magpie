@@ -54,7 +54,7 @@ func TestRuntimeMigration(t *testing.T) {
 		t.Setenv("HOME", home)
 		t.Setenv("USERPROFILE", home)
 		t.Setenv("XDG_CONFIG_HOME", "relative")
-		if got := Runtimes(); got != filepath.Join(home, ".config", "magpie", "runtimes") {
+		if got := Runtimes(); got != filepath.Join(home, ".config", "aihub", "runtimes") {
 			t.Fatalf("relative config used: %s", got)
 		}
 	})
@@ -85,7 +85,7 @@ func TestRuntimeMigration(t *testing.T) {
 		if runtime.GOOS != "linux" {
 			t.Skip("where a portable magpie keeps its data is judged by each system (Resolve): this one checks Linux's")
 		}
-		exe := filepath.Join(home, "portable", "magpie")
+		exe := filepath.Join(home, "portable", "aihub")
 		touch(t, exe)
 		touch(t, filepath.Join(filepath.Dir(exe), MarkerName))
 		UseExecutable(exe)

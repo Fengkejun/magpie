@@ -52,184 +52,188 @@ import (
 // (-ldflags "-X main.version=…") and handed over by Main.
 var version = "dev"
 
-const usage = `magpie — one place to pick every agent's model
+const usage = `AiHub — one place to pick every agent's model
 
-  magpie                          open the app: a window plus a menu bar icon
-  magpie tray                     start in the menu bar only
-  magpie panel                    open the menu bar icon's quick panel, or close it
-  magpie autostart [on|off]       open magpie (in the menu bar) when you log in, or say whether it does
-  magpie tui [--gateway]          the same thing, in the terminal (serves the gateway while open when no magpie does)
+  AiHub-cli.exe setup --discover   list the upstream pool's models
+  AiHub-cli.exe setup --strong <id> --fast <id> [--classifier <id>]  create AiHub Auto
+  AIHUB_BYOK_KEY holds the upstream key; --url sets its API root
+
+  AiHub-cli.exe                          open the app: a window plus a menu bar icon
+  AiHub-cli.exe tray                     start in the menu bar only
+  AiHub-cli.exe panel                    open the menu bar icon's quick panel, or close it
+  AiHub-cli.exe autostart [on|off]       open magpie (in the menu bar) when you log in, or say whether it does
+  AiHub-cli.exe tui [--gateway]          the same thing, in the terminal (serves the gateway while open when no magpie does)
                                   --gateway: gateway mode, no Agents page (on by itself in a container or with no agents here)
-  magpie web [--addr host:port] [--lan] [--no-open] [--gateway] [--tls-cert <file> --tls-key <file>]
+  AiHub-cli.exe web [--addr host:port] [--lan] [--no-open] [--gateway] [--tls-cert <file> --tls-key <file>]
                                   the app's window in a browser, with the gateway (no desktop needed: WSL, a server over SSH)
                                   a new key each run, signed in until the next; MAGPIE_WEB_KEY (16+ letters, digits, - . _ ~) keeps one, signed in for 400 days
                                   behind a reverse proxy, MAGPIE_WEB_URL=https://<the page there> prints the link through it
                                   --gateway: gateway mode, no Agents, Sessions or Library (on by itself with no agents here; Settings › General turns it off)
                                   --tls-cert/--tls-key: the page and the gateway over https:// to other computers
-  magpie ls                       list detected agents and their settings
-  magpie <agent>                  show its current settings
-  magpie <agent> <model>          set an agent's model   e.g. magpie claude deepseek/deepseek-chat
-  magpie <agent> <field>          show one field   e.g. magpie codex effort
-  magpie <agent> <field> <value>  set another field   e.g. magpie codex effort high
-  magpie <agent> disconnect       take magpie out and restore the agent's previous settings
-  magpie <agent> default          disconnect if connected, otherwise reset its model
-  magpie <agent> <field> default  that field back to the agent's own default
-  magpie <command> --help         what a command or an agent takes; -h or --help anywhere does nothing else
+  AiHub-cli.exe ls                       list detected agents and their settings
+  AiHub-cli.exe <agent>                  show its current settings
+  AiHub-cli.exe <agent> <model>          set an agent's model   e.g. AiHub-cli.exe claude deepseek/deepseek-chat
+  AiHub-cli.exe <agent> <field>          show one field   e.g. AiHub-cli.exe codex effort
+  AiHub-cli.exe <agent> <field> <value>  set another field   e.g. AiHub-cli.exe codex effort high
+  AiHub-cli.exe <agent> disconnect       take magpie out and restore the agent's previous settings
+  AiHub-cli.exe <agent> default          disconnect if connected, otherwise reset its model
+  AiHub-cli.exe <agent> <field> default  that field back to the agent's own default
+  AiHub-cli.exe <command> --help         what a command or an agent takes; -h or --help anywhere does nothing else
 
-  magpie save <name>              snapshot every agent's settings as a profile
-  magpie use <name>               apply a profile
-  magpie profiles                 list profiles
-  magpie rename <old> <new>       rename a profile
-  magpie rm <name>                delete a profile
+  AiHub-cli.exe save <name>              snapshot every agent's settings as a profile
+  AiHub-cli.exe use <name>               apply a profile
+  AiHub-cli.exe profiles                 list profiles
+  AiHub-cli.exe rename <old> <new>       rename a profile
+  AiHub-cli.exe rm <name>                delete a profile
 
-  magpie backup [--no-keys] [--no-library] [file]    providers, keys, settings, profiles, agent models, the library and the usage history in one file, sealed with a passphrase
-  magpie restore [--no-agents] [--no-library] <file> put a backup in on this machine; its usage history is merged with the one here
+  AiHub-cli.exe backup [--no-keys] [--no-library] [file]    providers, keys, settings, profiles, agent models, the library and the usage history in one file, sealed with a passphrase
+  AiHub-cli.exe restore [--no-agents] [--no-library] <file> put a backup in on this machine; its usage history is merged with the one here
                                                      --no-usage on either: the usage history left out
                                                      --sign-ins on backup: the subscriptions' and plugins' sign-ins too, sealed (off unless given); --no-sign-ins on restore leaves them out
                                                      --agent-settings on backup: Claude Code's, Codex's and Pi's own settings, without magpie's keys or any secret (off unless given); --no-agent-settings on restore leaves them out
-  magpie uninstall [--yes]                           disconnect every agent, putting back what each had, then remove magpie's service and files
+  AiHub-cli.exe uninstall [--yes]                           disconnect every agent, putting back what each had, then remove magpie's service and files
                                                      --keep-data: all but deleting magpie's settings, providers and usage
-  magpie data [move <folder>|move --home]            where magpie keeps its files and cache, and moving them to another disk (a link is left where they were)
-  magpie webdav [on <address>|set k=v…|now|off]      the same, kept the same on every computer through a WebDAV folder (magpie webdav help)
-  magpie s3 [on s3://<bucket>[/<prefix>]|set k=v…|now|off]   the same through an S3-compatible bucket: AWS, R2, B2, MinIO… (magpie s3 help)
-  magpie github [on github://<owner>/<repo>[/<folder>]|set k=v…|now|off]   the same in an encrypted GitHub repository (magpie github help)
-  magpie azure [on https://<account>.blob.core.windows.net/<container>|set k=v…|now|off]   the same in an Azure Blob Storage container (magpie azure help)
+  AiHub-cli.exe data [move <folder>|move --home]            where magpie keeps its files and cache, and moving them to another disk (a link is left where they were)
+  AiHub-cli.exe webdav [on <address>|set k=v…|now|off]      the same, kept the same on every computer through a WebDAV folder (magpie webdav help)
+  AiHub-cli.exe s3 [on s3://<bucket>[/<prefix>]|set k=v…|now|off]   the same through an S3-compatible bucket: AWS, R2, B2, MinIO… (magpie s3 help)
+  AiHub-cli.exe github [on github://<owner>/<repo>[/<folder>]|set k=v…|now|off]   the same in an encrypted GitHub repository (magpie github help)
+  AiHub-cli.exe azure [on https://<account>.blob.core.windows.net/<container>|set k=v…|now|off]   the same in an Azure Blob Storage container (magpie azure help)
 
-  magpie library [sync|instructions|mcp|skill]   the instructions, MCP servers and skills written into every agent (magpie library help)
-  magpie artifacts [open <id>|delete <id>] [--json]   the pages agents published through Magpie Artifacts, as Work › Artifacts lists them
+  AiHub-cli.exe library [sync|instructions|mcp|skill]   the instructions, MCP servers and skills written into every agent (magpie library help)
+  AiHub-cli.exe artifacts [open <id>|delete <id>] [--json]   the pages agents published through Magpie Artifacts, as Work › Artifacts lists them
 
-  magpie providers                list your providers: host, key, models, who uses them
-  magpie presets                  the vendors magpie knows: add one with just a key
-  magpie provider add <preset> <key|-> e.g. magpie provider add deepseek sk-…
-  magpie provider add <name> k=v…      a custom vendor (magpie provider for the fields)
-  magpie provider key|models|test|rm <id>
-  magpie provider fallback <id> <provider/model>…   use these when it's out of quota or down
-  magpie import [-y] <link>       add the provider a magpie://import?… link describes
-  magpie models [<agent>]         every model agents can pick, as provider/model; an agent's, and why others aren't
-  magpie model name <provider/model> <name>|--reset       the name a model goes by, everywhere
-  magpie model efforts <provider/model> <l>,<l>|--reset   the reasoning levels a model offers (magpie model help)
-  magpie model api <provider/model> chat|responses|anthropic|gemini|auto   the API a model is asked on
-  magpie visible [<agent> <family|provider|group>,… | all | --only-picked | --show-new | --provider-picks]
+  AiHub-cli.exe providers                list your providers: host, key, models, who uses them
+  AiHub-cli.exe presets                  the vendors magpie knows: add one with just a key
+  AiHub-cli.exe provider add <preset> <key|-> e.g. AiHub-cli.exe provider add deepseek sk-…
+  AiHub-cli.exe provider add <name> k=v…      a custom vendor (magpie provider for the fields)
+  AiHub-cli.exe provider key|models|test|rm <id>
+  AiHub-cli.exe provider fallback <id> <provider/model>…   use these when it's out of quota or down
+  AiHub-cli.exe import [-y] <link>       add the provider a magpie://import?… link describes
+  AiHub-cli.exe models [<agent>]         every model agents can pick, as provider/model; an agent's, and why others aren't
+  AiHub-cli.exe model name <provider/model> <name>|--reset       the name a model goes by, everywhere
+  AiHub-cli.exe model efforts <provider/model> <l>,<l>|--reset   the reasoning levels a model offers (magpie model help)
+  AiHub-cli.exe model api <provider/model> chat|responses|anthropic|gemini|auto   the API a model is asked on
+  AiHub-cli.exe visible [<agent> <family|provider|group>,… | all | --only-picked | --show-new | --provider-picks]
                                   which models an agent is shown: families (magpie provider/group set <id> family=…),
                                   or only the models ticked for it, a new one off until it is ticked
-  magpie search [add <api> <key>|rm <api>]   Tavily, Brave, Exa, Firecrawl, You.com, DeepSeek, Ollama, Doubao Search (Volcengine), Yuanbao Search (Tencent Cloud), TinyFish, Jina, Context.dev or SearXNG for web search when no provider can search
-  magpie groups                   routing groups: several models agents pick as one, group/<id>
-  magpie group add <name> models=<m1>,<m2> [routing=smart|order|rotate|usage|pace|weight|free|fast|cheap|drain|pace-drain|expiring|free-cheap|fit] [stays=auto|session|turn|off]
-  magpie group <id> | set <id> k=v… | rm <id>   show, change or remove one (magpie group help for more)
-  magpie accounts [agent] [--json]  every subscription magpie knows, with each one's allowance used and when it resets
-  magpie accounts add <agent>     sign in to one more Claude, ChatGPT or Google (Gemini CLI, Antigravity) subscription
-  magpie accounts add copilot [--host <name>.ghe.com]   one more Copilot account, on github.com or an enterprise's GHE.com
-  magpie accounts discovery [on|off]   read agents' sign-ins (default on; MAGPIE_NO_ACCOUNTS=1 disables too)
-  magpie accounts import <codex|claude|antigravity|factory|<plugin>> <file>... [--yes]   bring in accounts from other tools' files (Codex's auth.json, Cockpit Tools, CLIProxyAPI, Sub2API, claude-swap, a plugin's own); the tool a ChatGPT or Claude file came from is signed out of it
-  magpie accounts export <codex|claude> [<email>...] [--format sub2api|cliproxyapi] [--to <folder>] [--yes]   write accounts as a file Sub2API, CLIProxyAPI or magpie imports (0600; holds live sign-ins)
-  magpie accounts import codex <file>... --access-only   keep each ChatGPT account with its access token only: never renewed, so the tool it came from stays signed in
-  magpie accounts access-only codex <email> [on|off]   keep a ChatGPT account access token only, or let magpie renew its sign-in again
-  magpie accounts switch <agent> <email|name>   sign the agent in to another of them, by its email or the name you gave it
-  magpie accounts switch <claude|codex> next   to the next account in order with room, or the one with the most left
-  magpie accounts refresh         renew the saved ChatGPT and Claude sign-ins now (the gateway does it every 8 days)
-  magpie accounts checkin         WorkBuddy's daily check-in (签到) for each WorkBuddy account, now (Settings can do it daily)
-  magpie accounts project <gemini|antigravity> <email> <project>   the Google Cloud project a Google account's requests go to
-  magpie accounts alias <agent> <email> [<name>|--clear]   a name of your own for an account, shown on its card, in the menu bar and in magpie quota
-  magpie accounts switch-only codex [on|off]   only switch Codex's own sign-in to an account with room; its requests go straight to OpenAI, never through magpie
-  magpie accounts switch-only claude [on|off]  only switch Claude Code's own sign-in to an account with room; magpie serves no requests on the Claude accounts
-  magpie accounts switch-only agy-cli [on|off] picking an Antigravity CLI account signs agy and the Antigravity app in to it; magpie serves no requests on them
-  magpie accounts auto-switch agy-cli [on|off] with switch-only on, sign agy in to the next account with room when the one it is on runs low (off by default)
-  magpie accounts signin <workbuddy|workbuddy-ai> [switch|forget <name>]   the accounts the WorkBuddy app has been signed in to; switch signs the app in to one again, with no request through magpie
-  magpie claude-code [install [--yes]|remove]   the Claude Code a Claude subscription runs; install downloads Anthropic's own build, checked against its manifest, for a server or container without one
-  magpie plugin [add <package>|rm|update|on|off|login <provider>|logout <provider>]
+  AiHub-cli.exe search [add <api> <key>|rm <api>]   Tavily, Brave, Exa, Firecrawl, You.com, DeepSeek, Ollama, Doubao Search (Volcengine), Yuanbao Search (Tencent Cloud), TinyFish, Jina, Context.dev or SearXNG for web search when no provider can search
+  AiHub-cli.exe groups                   routing groups: several models agents pick as one, group/<id>
+  AiHub-cli.exe group add <name> models=<m1>,<m2> [routing=smart|order|rotate|usage|pace|weight|free|fast|cheap|drain|pace-drain|expiring|free-cheap|fit] [stays=auto|session|turn|off]
+  AiHub-cli.exe group <id> | set <id> k=v… | rm <id>   show, change or remove one (magpie group help for more)
+  AiHub-cli.exe accounts [agent] [--json]  every subscription magpie knows, with each one's allowance used and when it resets
+  AiHub-cli.exe accounts add <agent>     sign in to one more Claude, ChatGPT or Google (Gemini CLI, Antigravity) subscription
+  AiHub-cli.exe accounts add copilot [--host <name>.ghe.com]   one more Copilot account, on github.com or an enterprise's GHE.com
+  AiHub-cli.exe accounts discovery [on|off]   read agents' sign-ins (default on; MAGPIE_NO_ACCOUNTS=1 disables too)
+  AiHub-cli.exe accounts import <codex|claude|antigravity|factory|<plugin>> <file>... [--yes]   bring in accounts from other tools' files (Codex's auth.json, Cockpit Tools, CLIProxyAPI, Sub2API, claude-swap, a plugin's own); the tool a ChatGPT or Claude file came from is signed out of it
+  AiHub-cli.exe accounts export <codex|claude> [<email>...] [--format sub2api|cliproxyapi] [--to <folder>] [--yes]   write accounts as a file Sub2API, CLIProxyAPI or magpie imports (0600; holds live sign-ins)
+  AiHub-cli.exe accounts import codex <file>... --access-only   keep each ChatGPT account with its access token only: never renewed, so the tool it came from stays signed in
+  AiHub-cli.exe accounts access-only codex <email> [on|off]   keep a ChatGPT account access token only, or let magpie renew its sign-in again
+  AiHub-cli.exe accounts switch <agent> <email|name>   sign the agent in to another of them, by its email or the name you gave it
+  AiHub-cli.exe accounts switch <claude|codex> next   to the next account in order with room, or the one with the most left
+  AiHub-cli.exe accounts refresh         renew the saved ChatGPT and Claude sign-ins now (the gateway does it every 8 days)
+  AiHub-cli.exe accounts checkin         WorkBuddy's daily check-in (签到) for each WorkBuddy account, now (Settings can do it daily)
+  AiHub-cli.exe accounts project <gemini|antigravity> <email> <project>   the Google Cloud project a Google account's requests go to
+  AiHub-cli.exe accounts alias <agent> <email> [<name>|--clear]   a name of your own for an account, shown on its card, in the menu bar and in magpie quota
+  AiHub-cli.exe accounts switch-only codex [on|off]   only switch Codex's own sign-in to an account with room; its requests go straight to OpenAI, never through magpie
+  AiHub-cli.exe accounts switch-only claude [on|off]  only switch Claude Code's own sign-in to an account with room; magpie serves no requests on the Claude accounts
+  AiHub-cli.exe accounts switch-only agy-cli [on|off] picking an Antigravity CLI account signs agy and the Antigravity app in to it; magpie serves no requests on them
+  AiHub-cli.exe accounts auto-switch agy-cli [on|off] with switch-only on, sign agy in to the next account with room when the one it is on runs low (off by default)
+  AiHub-cli.exe accounts signin <workbuddy|workbuddy-ai> [switch|forget <name>]   the accounts the WorkBuddy app has been signed in to; switch signs the app in to one again, with no request through magpie
+  AiHub-cli.exe claude-code [install [--yes]|remove]   the Claude Code a Claude subscription runs; install downloads Anthropic's own build, checked against its manifest, for a server or container without one
+  AiHub-cli.exe plugin [add <package>|rm|update|on|off|login <provider>|logout <provider>]
                                   OpenCode provider plugins and pi packages: subscriptions signed in to, and served, through a plugin
-  magpie plugin move|migrate <subscription>   run a built-in subscription's accounts on its community plugin
+  AiHub-cli.exe plugin move|migrate <subscription>   run a built-in subscription's accounts on its community plugin
 
-  magpie serve [--web[=host:port]] [--tls-cert <file> --tls-key <file>]
+  AiHub-cli.exe serve [--web[=host:port]] [--tls-cert <file> --tls-key <file>]
                                   run the gateway alone (the app runs it too); --web serves magpie web's page too, from the same process (127.0.0.1:3430 unless told);
                                   with a certificate and key (PEM; MAGPIE_TLS_CERT, MAGPIE_TLS_KEY) other computers reach both over https://
-  magpie daemon [install|uninstall|start|stop|restart|status]
+  AiHub-cli.exe daemon [install|uninstall|start|stop|restart|status]
                                   magpie serve as a service of yours, from boot or login and started again when it stops (systemd --user on Linux, launchd on the Mac)
-  magpie daemon install [--web] [--lan] [--addr host:port] [--no-web] [--tls-cert <file> --tls-key <file>|--no-tls]
+  AiHub-cli.exe daemon install [--web] [--lan] [--addr host:port] [--no-web] [--tls-cert <file> --tls-key <file>|--no-tls]
                                   --web: the service serves magpie web's page too, with a key kept across restarts; installed again, it keeps what it served
-  magpie daemon web [on|off] [--lan] [--addr host:port]
+  AiHub-cli.exe daemon web [on|off] [--lan] [--addr host:port]
                                   the service's page: its link, or turn it on or off
-  magpie healthcheck [--addr host:port]
+  AiHub-cli.exe healthcheck [--addr host:port]
                                   exit 0 when the gateway answers (a container's HEALTHCHECK). It looks where
                                   --addr says, else at MAGPIE_ADDR, else where the running magpie wrote down
                                   that it listens, else at the port in Settings' Gateway address
-  magpie status [--json] [--addr host:port]
+  AiHub-cli.exe status [--json] [--addr host:port]
                                   which magpie serves the gateway: its role (app, tray, web, serve), pid,
                                   version and listen address, also in <config folder>/gateway.json
-  magpie mtls [on|off|issue <device>|list|revoke <device>]
+  AiHub-cli.exe mtls [on|off|issue <device>|list|revoke <device>]
                                   require a client certificate magpie issued from other computers (mTLS)
-  magpie lan [on|off]             share the gateway with other computers on this network, or keep it on this computer (127.0.0.1)
-  magpie https [on|off|trust|untrust|import <files>|remove|ca]
+  AiHub-cli.exe lan [on|off]             share the gateway with other computers on this network, or keep it on this computer (127.0.0.1)
+  AiHub-cli.exe https [on|off|trust|untrust|import <files>|remove|ca]
                                   magpie at https://: trust makes this computer trust https://localhost; other
                                   computers get your certificate or one magpie's own CA signs
-  magpie heap [<file>]            a Go heap profile of the running magpie, with its memory numbers, for a report of it using too much memory
-  magpie cpu [<file>] [--seconds N]   a Go CPU profile of the running magpie over 30s (5..120) while you use it, for a report of it using too much CPU
-  magpie goroutines [<file>]      every goroutine of the running magpie, its stack and how long it waited, for a report of it stuck at something
-  magpie log [--path] [-n N] [-f]  where magpie's logs are, to send with a report: the app's (app.log), the service's; -n prints the app log's last N lines, -f follows it
-  magpie gateway-key list|add <name> [--read-only]|rotate <id> [--key -]|remove <id>   manage the keys clients use to call a shared gateway
-  magpie gateway-key limit <id> [list|off|reset [n]|remove <n>|[add] day|week|month|<N>d|<N>h|account --tokens N --cost USD --cache-reads --model openai/*]   a key's own limits, and what it used; --model counts only those models; account --account <provider>/<account> --window <name> follows that window, --stop-at 80 stops the key at 80% of it
-  magpie gateway-key models <id> [all|none|<provider>/<model>|<provider>/* ...]   the models a key may use, every one unless it names some; none: MCP servers only
-  magpie gateway-key accounts <id> [all|<provider>/<account>|<provider>/!<account>|@<group>|!@<group> ...]   the accounts a key may use, or keeps out
-  magpie gateway-key groups [add <name> <account>...|set <group> <account>...|rename <group> <name>|remove <group>]   named account groups a key's accounts can name
-  magpie gateway-key quotas <id> [on|off]   whether a key held to a budget, models or accounts is told the quotas of what it may use
-  magpie gateway-key concurrency <id> [<n>|off]   at most n of a key's requests at once; the rest wait their turn
-  magpie gateway-key sessions <id> [<n>|off]   at most n of a key's conversations at once; a new one past them is turned away until one has been idle 30 minutes
-  magpie gateway-key mcp <id> [all|none|<server>|<server>/<tool> ...]   the MCP servers and tools a key may use
-  magpie gateway-key access <id> [read-only|full]   read-only: the key reads quotas and usage (GET /, /v1/magpie/quotas, /v1/magpie/usage) and uses no model, MCP server or write
-  magpie gateway-key admin <id> [off|local|any]   let the key manage providers, accounts and gateway keys through /v1/magpie/admin/ (local: from this computer only)
-  magpie gateway-key memory <id> [on|off]   let the key's agents on other computers read and save Magpie Memory
-  magpie gateway-key move <id> <place>   put a key at a place in the list (from 1), the order list and the app show them in
-  magpie gateway-key issue --ttl 1h [--name n] [--models a,b] [--accounts a,b] [--tokens N] [--cost USD] [--read-only] [--from <id>] [--json]
+  AiHub-cli.exe heap [<file>]            a Go heap profile of the running magpie, with its memory numbers, for a report of it using too much memory
+  AiHub-cli.exe cpu [<file>] [--seconds N]   a Go CPU profile of the running magpie over 30s (5..120) while you use it, for a report of it using too much CPU
+  AiHub-cli.exe goroutines [<file>]      every goroutine of the running magpie, its stack and how long it waited, for a report of it stuck at something
+  AiHub-cli.exe log [--path] [-n N] [-f]  where magpie's logs are, to send with a report: the app's (app.log), the service's; -n prints the app log's last N lines, -f follows it
+  AiHub-cli.exe gateway-key list|add <name> [--read-only]|rotate <id> [--key -]|remove <id>   manage the keys clients use to call a shared gateway
+  AiHub-cli.exe gateway-key limit <id> [list|off|reset [n]|remove <n>|[add] day|week|month|<N>d|<N>h|account --tokens N --cost USD --cache-reads --model openai/*]   a key's own limits, and what it used; --model counts only those models; account --account <provider>/<account> --window <name> follows that window, --stop-at 80 stops the key at 80% of it
+  AiHub-cli.exe gateway-key models <id> [all|none|<provider>/<model>|<provider>/* ...]   the models a key may use, every one unless it names some; none: MCP servers only
+  AiHub-cli.exe gateway-key accounts <id> [all|<provider>/<account>|<provider>/!<account>|@<group>|!@<group> ...]   the accounts a key may use, or keeps out
+  AiHub-cli.exe gateway-key groups [add <name> <account>...|set <group> <account>...|rename <group> <name>|remove <group>]   named account groups a key's accounts can name
+  AiHub-cli.exe gateway-key quotas <id> [on|off]   whether a key held to a budget, models or accounts is told the quotas of what it may use
+  AiHub-cli.exe gateway-key concurrency <id> [<n>|off]   at most n of a key's requests at once; the rest wait their turn
+  AiHub-cli.exe gateway-key sessions <id> [<n>|off]   at most n of a key's conversations at once; a new one past them is turned away until one has been idle 30 minutes
+  AiHub-cli.exe gateway-key mcp <id> [all|none|<server>|<server>/<tool> ...]   the MCP servers and tools a key may use
+  AiHub-cli.exe gateway-key access <id> [read-only|full]   read-only: the key reads quotas and usage (GET /, /v1/magpie/quotas, /v1/magpie/usage) and uses no model, MCP server or write
+  AiHub-cli.exe gateway-key admin <id> [off|local|any]   let the key manage providers, accounts and gateway keys through /v1/magpie/admin/ (local: from this computer only)
+  AiHub-cli.exe gateway-key memory <id> [on|off]   let the key's agents on other computers read and save Magpie Memory
+  AiHub-cli.exe gateway-key move <id> <place>   put a key at a place in the list (from 1), the order list and the app show them in
+  AiHub-cli.exe gateway-key issue --ttl 1h [--name n] [--models a,b] [--accounts a,b] [--tokens N] [--cost USD] [--read-only] [--from <id>] [--json]
                                          a short-lived key (1m to 30 days) that stops working by itself; --from holds it to a key that issues keys; prints the key
-  magpie gateway-key issuer <id> [on|off]   let a key issue short-lived keys under itself (POST /v1/magpie/keys with it), each held to its models, accounts, limits and life
-  magpie gateway-key oidc add --key <id> --repo owner/name [--ref refs/heads/main] [--environment name] [--claim name=value]… [--ttl 1h] [--issuer URL] [--audience aud]
+  AiHub-cli.exe gateway-key issuer <id> [on|off]   let a key issue short-lived keys under itself (POST /v1/magpie/keys with it), each held to its models, accounts, limits and life
+  AiHub-cli.exe gateway-key oidc add --key <id> --repo owner/name [--ref refs/heads/main] [--environment name] [--claim name=value]… [--ttl 1h] [--issuer URL] [--audience aud]
                                          let a CI job's OIDC token (GitHub Actions by default) be traded for a key issued under <id> (POST /v1/magpie/keys/oidc); oidc list | remove <rule id>
-  magpie mcp image                the image and video generation MCP server an agent is given from the library (stdio)
-  magpie fast-tools mcp|session-start   what Antigravity's fast-tools plugin starts (magpie agy fasttools on): batched search, reads, edits and checks (stdio MCP), and the workspace snapshot hook
-  magpie tools [<name>]           the tools magpie's MCP servers give agents (images, vision, web search, plugins'), with their parameters
-  magpie tool <name> [--<param> <value>…] [<words>] [-o <file|folder>] [--json]   call one through the running magpie; an image or video it makes is saved
-  magpie usage [today|7d|30d|all] tokens and cost per agent, model and subscription account (30d)
-  magpie usage --csv [--account <name>] [--provider <id>] [today|7d|30d|all]   every request as CSV (or one account's, one provider's): the model asked for, sent and served, tokens, cost, time, status, account
-  magpie usage [--csv [--account <name>] [--provider <id>]] --last <dur>|--days <n>   the same for a window ending now (24h, 90m, 1.5 days), not from a midnight
-  magpie sessions [--model <m>] [--folder <f>] [--json]   the latest Claude Code, Codex, OpenCode and Pi sessions, with what each cost
-  magpie sessions --days N|today|all [--model <m>] [--folder <f>] [--json]
+  AiHub-cli.exe mcp image                the image and video generation MCP server an agent is given from the library (stdio)
+  AiHub-cli.exe fast-tools mcp|session-start   what Antigravity's fast-tools plugin starts (magpie agy fasttools on): batched search, reads, edits and checks (stdio MCP), and the workspace snapshot hook
+  AiHub-cli.exe tools [<name>]           the tools magpie's MCP servers give agents (images, vision, web search, plugins'), with their parameters
+  AiHub-cli.exe tool <name> [--<param> <value>…] [<words>] [-o <file|folder>] [--json]   call one through the running magpie; an image or video it makes is saved
+  AiHub-cli.exe usage [today|7d|30d|all] tokens and cost per agent, model and subscription account (30d)
+  AiHub-cli.exe usage --csv [--account <name>] [--provider <id>] [today|7d|30d|all]   every request as CSV (or one account's, one provider's): the model asked for, sent and served, tokens, cost, time, status, account
+  AiHub-cli.exe usage [--csv [--account <name>] [--provider <id>]] --last <dur>|--days <n>   the same for a window ending now (24h, 90m, 1.5 days), not from a midnight
+  AiHub-cli.exe sessions [--model <m>] [--folder <f>] [--json]   the latest Claude Code, Codex, OpenCode and Pi sessions, with what each cost
+  AiHub-cli.exe sessions --days N|today|all [--model <m>] [--folder <f>] [--json]
                                   what every session spent, day by day, with the top models and folders (7 days)
-  magpie sessions read [on|off all|<agent>…]   which agents' session history magpie may read (none until allowed)
-  magpie sessions search <words…> [--agent <a>] [--days N|today|all] [--limit N] [--json]
+  AiHub-cli.exe sessions read [on|off all|<agent>…]   which agents' session history magpie may read (none until allowed)
+  AiHub-cli.exe sessions search <words…> [--agent <a>] [--days N|today|all] [--limit N] [--json]
                                   every agent's sessions that said those words, newest first, with where
-  magpie sessions show <agent:id> [--find <words>] [--from N] [--max-chars N] [--full] [--json]
+  AiHub-cli.exe sessions show <agent:id> [--find <words>] [--from N] [--max-chars N] [--full] [--json]
                                   one session's conversation as text, from where the words were said;
                                   --full gives each message whole (cut at 8000 characters otherwise)
-  magpie quota [<provider>] [--json]  what is left of every subscription, plan and key balance
-  magpie quota wait <provider|account> [--timeout <d>] [--quiet]
+  AiHub-cli.exe quota [<provider>] [--json]  what is left of every subscription, plan and key balance
+  AiHub-cli.exe quota wait <provider|account> [--timeout <d>] [--quiet]
                                   block until that subscription (any of its accounts) or account has allowance again
-  magpie quota history [<provider|account>] [--days N] [--json]
+  AiHub-cli.exe quota history [<provider|account>] [--days N] [--json]
                                   each window's readings over time, kept 45 days
-  magpie statusline [<provider|account>]   one line for Claude Code's status line: the session's model and each account's windows
-  magpie sync                     refresh the model catalog and vendor model lists
-  magpie agents                   list every supported agent
-  magpie agents uninstall <agent> [--sessions] [--yes]
+  AiHub-cli.exe statusline [<provider|account>]   one line for Claude Code's status line: the session's model and each account's windows
+  AiHub-cli.exe sync                     refresh the model catalog and vendor model lists
+  AiHub-cli.exe agents                   list every supported agent
+  AiHub-cli.exe agents uninstall <agent> [--sessions] [--yes]
                                   uninstall an agent's CLI with the package manager that installed it
-  magpie agent config <agent> --gateway <url> (--key-env <NAME>|--key <key>|-) [--model <m>] [--models <a,b>] [--version <v>] [--json]
+  AiHub-cli.exe agent config <agent> --gateway <url> (--key-env <NAME>|--key <key>|-) [--model <m>] [--models <a,b>] [--version <v>] [--json]
                                   an agent's config files for a computer magpie isn't on (codex, claude, opencode, dsh),
                                   printed with their paths under its HOME; nothing is written here
-  magpie settings [list|get <key>|set <key> <value>|reset <key>] [--json]
+  AiHub-cli.exe settings [list|get <key>|set <key> <value>|reset <key>] [--json]
                                   every setting the window's Settings page saves, read and set as it saves them (magpie settings help)
-  magpie update [check] [--proxy <url>] [--mirror <prefix>] [--addr host:port] [--force]
+  AiHub-cli.exe update [check] [--proxy <url>] [--mirror <prefix>] [--addr host:port] [--force]
                                   install the newest release (check: only say if there is one); the running
                                   magpie is restarted into it, found by --addr, MAGPIE_ADDR or the address it
                                   wrote down (a service started with MAGPIE_ADDR needs none of them); a restart waits at most 10
                                   minutes for requests in flight, --force restarts at once; --proxy: an
                                   http(s):// or socks5:// proxy for it; --mirror: a GitHub download mirror put
                                   before the github.com URL (none unless given; still checked against usemagpie.ai's SHA-256)
-  magpie update mirror [<prefix>|off]  the mirror every update, the app's own too, is downloaded through
-  magpie update channel [stable|daily|every]  which versions updates offer: stable (one a week), daily (one
+  AiHub-cli.exe update mirror [<prefix>|off]  the mirror every update, the app's own too, is downloaded through
+  AiHub-cli.exe update channel [stable|daily|every]  which versions updates offer: stable (one a week), daily (one
                                   a day that passed its tests), an urgent one at once on both, or every
                                   version as it comes out (the default)
-  magpie update auto [on|off] [download|notify] [30m|1h|6h|24h]
+  AiHub-cli.exe update auto [on|off] [download|notify] [30m|1h|6h|24h]
                                   whether the app looks for updates by itself, how often (6h), and whether
                                   it downloads one at once or only says it is out (notify: for metered networks)
-  magpie licenses                 the third-party notices of what magpie is built with
+  AiHub-cli.exe licenses                 the third-party notices of what magpie is built with
 
 agents: claude (cc), codex, gemini, opencode (oc), mimocode, deveco, pi, goose, cursor, zed, copilot, crush, aside
 `
@@ -243,6 +247,10 @@ var (
 
 // Main runs magpie with os.Args, at the version the build was stamped with.
 func Main(v string) {
+	// Keep inherited listener, LAN and re-exec paths on the same address.
+	if addr := os.Getenv("AIHUB_ADDR"); addr != "" {
+		_ = os.Setenv("MAGPIE_ADDR", addr)
+	}
 	version = v
 	// before anything looks a name up: on Android, Go's resolver finds no
 	// resolv.conf and asks this machine's port 53, where nothing answers
@@ -417,6 +425,9 @@ func servesPages(args []string) bool {
 	if len(args) == 0 {
 		return true
 	}
+	if strings.HasPrefix(strings.ToLower(args[0]), "aihub:") {
+		args[0] = "magpie:" + args[0][6:]
+	}
 	if strings.HasPrefix(strings.ToLower(args[0]), "magpie:") {
 		return hasGUI
 	}
@@ -428,6 +439,9 @@ func servesPages(args []string) bool {
 }
 
 func run(args []string) error {
+	if len(args) > 0 && args[0] == "setup" {
+		return aihubSetup(args[1:])
+	}
 	// a command that saved a provider or a group ends with the agents'
 	// files written, which its save no longer waits for; and a test's run
 	// leaves catalog.Changed as it found it
@@ -702,6 +716,9 @@ func run(args []string) error {
 	}
 	// a magpie:// link the system handed over (Windows, Linux): the app
 	// opens it for the user to confirm
+	if strings.HasPrefix(strings.ToLower(args[0]), "aihub:") {
+		args[0] = "magpie:" + args[0][6:]
+	}
 	if strings.HasPrefix(strings.ToLower(args[0]), "magpie:") {
 		if !hasGUI {
 			return importCmd(args)

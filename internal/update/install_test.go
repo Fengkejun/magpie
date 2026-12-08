@@ -27,7 +27,7 @@ func newInstallFixture(t *testing.T) *installFixture {
 	root := t.TempDir()
 	f := &installFixture{
 		downloads: filepath.Join(root, "Downloads"),
-		to:        filepath.Join(root, "Local", "Programs", "magpie", "magpie.exe"),
+		to:        filepath.Join(root, "Local", "Programs", "AiHub", "AiHub.exe"),
 		profiles:  filepath.Join(root, "Roaming"),
 		versions:  map[string]uint64{},
 	}
@@ -145,7 +145,7 @@ func TestSettleInstallsADownload(t *testing.T) {
 func TestSettleLeavesAChosenPlace(t *testing.T) {
 	f := newInstallFixture(t)
 	f.ask(t, filepath.Dir(f.to))
-	tools := filepath.Join(filepath.Dir(f.downloads), "Tools", "magpie.exe")
+	tools := filepath.Join(filepath.Dir(f.downloads), "Tools", "AiHub.exe")
 	if err := os.MkdirAll(filepath.Dir(tools), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -249,7 +249,7 @@ func TestSettleKeepsTheWebViewProfile(t *testing.T) {
 	}
 
 	g := newInstallFixture(t)
-	for _, d := range []string{"magpie-windows-amd64.exe", "magpie.exe"} {
+	for _, d := range []string{"magpie-windows-amd64.exe", "AiHub.exe"} {
 		if err := os.MkdirAll(filepath.Join(g.profiles, d), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -424,13 +424,13 @@ func TestInFolder(t *testing.T) {
 // Discord).
 func TestSettleInstallsWhereTheUserChose(t *testing.T) {
 	f := newInstallFixture(t)
-	mine := filepath.Join(filepath.Dir(f.downloads), "D", "Apps", "magpie")
+	mine := filepath.Join(filepath.Dir(f.downloads), "D", "Apps", "AiHub")
 	f.ask(t, mine)
 	to, err := settle(f.exe)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(mine, "magpie.exe")
+	want := filepath.Join(mine, "AiHub.exe")
 	if to != want {
 		t.Fatalf("settle opens %q, want %q", to, want)
 	}
@@ -491,7 +491,7 @@ func TestSettleDeclinedRunsHere(t *testing.T) {
 func TestSettleDefaultInstallAsksNothing(t *testing.T) {
 	f := newInstallFixture(t)
 	f.installed(t, "MZ installed", 0)
-	f.ask(t, filepath.Join(t.TempDir(), "magpie"))
+	f.ask(t, filepath.Join(t.TempDir(), "AiHub"))
 	to, err := settle(f.exe)
 	if err != nil || to != f.to {
 		t.Fatalf("settle = %q, %v; want %q", to, err, f.to)
@@ -504,7 +504,7 @@ func TestSettleDefaultInstallAsksNothing(t *testing.T) {
 // A chosen folder since emptied is offered again, not the default.
 func TestSettleOffersTheChosenFolderAgain(t *testing.T) {
 	f := newInstallFixture(t)
-	gone := filepath.Join(t.TempDir(), "magpie")
+	gone := filepath.Join(t.TempDir(), "AiHub")
 	f.record = gone
 	f.ask(t, filepath.Dir(f.to))
 	to, err := settle(f.exe)
@@ -524,9 +524,9 @@ func TestSettleOffersTheChosenFolderAgain(t *testing.T) {
 func TestInstallDir(t *testing.T) {
 	root := t.TempDir()
 	for _, c := range []struct{ picked, want string }{
-		{filepath.Join(root, "Apps"), filepath.Join(root, "Apps", "magpie")},
-		{filepath.Join(root, "Apps", "magpie"), filepath.Join(root, "Apps", "magpie")},
-		{filepath.Join(root, "Apps", "Magpie") + string(filepath.Separator), filepath.Join(root, "Apps", "Magpie")},
+		{filepath.Join(root, "Apps"), filepath.Join(root, "Apps", "AiHub")},
+		{filepath.Join(root, "Apps", "AiHub"), filepath.Join(root, "Apps", "AiHub")},
+		{filepath.Join(root, "Apps", "AIHUB") + string(filepath.Separator), filepath.Join(root, "Apps", "AIHUB")},
 	} {
 		if got := InstallDir(c.picked); got != c.want {
 			t.Errorf("InstallDir(%q) = %q, want %q", c.picked, got, c.want)
@@ -542,11 +542,11 @@ func TestInstallableRefuses(t *testing.T) {
 	if err := Installable(f.downloads); err != ErrDownloadFolder {
 		t.Fatalf("Downloads: %v", err)
 	}
-	if err := Installable("magpie"); err == nil {
+	if err := Installable("AiHub"); err == nil {
 		t.Fatal("a relative folder accepted")
 	}
 	tmp := t.TempDir()
-	if err := Installable(filepath.Join(tmp, "new", "magpie")); err != nil {
+	if err := Installable(filepath.Join(tmp, "new", "AiHub")); err != nil {
 		t.Fatalf("a folder of the user's own: %v", err)
 	}
 	if exists(filepath.Join(tmp, "new")) {
@@ -575,7 +575,7 @@ func TestInstallableRefuses(t *testing.T) {
 	if err := Installable(ro); err != ErrNeedsAdmin {
 		t.Fatalf("a folder the user can't write: %v", err)
 	}
-	if err := Installable(filepath.Join(ro, "magpie")); err != ErrNeedsAdmin {
+	if err := Installable(filepath.Join(ro, "AiHub")); err != ErrNeedsAdmin {
 		t.Fatalf("a folder that can't be made: %v", err)
 	}
 }
@@ -720,7 +720,7 @@ func TestInstalledApp(t *testing.T) {
 	if got := InstalledApp(); got != f.to {
 		t.Fatalf("installed at the default: %q; want %q", got, f.to)
 	}
-	f.record = filepath.Join(t.TempDir(), "Apps", "magpie")
+	f.record = filepath.Join(t.TempDir(), "Apps", "AiHub")
 	if got := InstalledApp(); got != f.to {
 		t.Fatalf("a chosen folder with no app in it: %q; want the default %q", got, f.to)
 	}

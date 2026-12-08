@@ -221,6 +221,10 @@ var (
 
 // presets are ordered as they appear in the picker.
 var presets = []PresetDef{
+	{ID: "cursor-byok", Name: "Cursor BYOK", Icon: "generic", Kind: KindLocal,
+		Chat: "http://127.0.0.1:61702/byok/v1", Responses: "http://127.0.0.1:61702/byok/v1",
+		Anthropic: "http://127.0.0.1:61702/byok", Catalog: "http://127.0.0.1:61702/byok/v1/models",
+		Note: "Connect the Cursor BYOK model pool to AiHub, then choose a Smart routing group for your agents."},
 	{ID: "anthropic", Name: "Anthropic", Icon: "claude-color", Kind: KindVendor, Catalog: "anthropic",
 		Anthropic: "https://api.anthropic.com",
 		Website:   "https://console.anthropic.com", KeysURL: "https://console.anthropic.com/settings/keys",

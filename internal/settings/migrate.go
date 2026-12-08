@@ -24,7 +24,7 @@ func Migrate() {
 		home, _ := os.UserHomeDir()
 		cache = filepath.Join(home, ".cache")
 	}
-	copyTree(filepath.Join(cache, "dial"), filepath.Join(cache, "magpie"))
+	copyTree(filepath.Join(cache, "dial"), filepath.Join(cache, "aihub"))
 }
 
 // copyTree copies src into dst, files and modes alike, when src exists and

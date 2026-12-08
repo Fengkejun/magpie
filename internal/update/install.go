@@ -133,10 +133,10 @@ var ErrDownloadFolder = errors.New("downloads land in this folder")
 // installers do.
 func InstallDir(picked string) string {
 	picked = filepath.Clean(picked)
-	if strings.EqualFold(filepath.Base(picked), "magpie") {
+	if strings.EqualFold(filepath.Base(picked), "AiHub") {
 		return picked
 	}
-	return filepath.Join(picked, "magpie")
+	return filepath.Join(picked, "AiHub")
 }
 
 // Installable says why dir can't be installed in, nil when it can: a
@@ -202,7 +202,7 @@ func writeErr(err error) error {
 }
 
 // exeName is what the installed copy is called.
-const exeName = "magpie.exe"
+const exeName = "AiHub.exe"
 
 // installed is where magpie is installed: the folder the user chose, else
 // the default; ok is false when neither holds it, and to is then where

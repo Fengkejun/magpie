@@ -17,7 +17,7 @@ import (
 
 // appPath is where Win+R and `start magpie` look magpie.exe up: the user's
 // own, no administrator needed. A var so the test writes a key of its own.
-var appPath = `Software\Microsoft\Windows\CurrentVersion\App Paths\magpie.exe`
+var appPath = `Software\Microsoft\Windows\CurrentVersion\App Paths\AiHub.exe`
 
 func registerAppPath(exe string) {
 	if k, _, err := registry.CreateKey(registry.CURRENT_USER, appPath, registry.SET_VALUE); err == nil {
@@ -58,7 +58,7 @@ func registerUninstall(exe string) {
 		"Publisher":       Publisher,
 		"InstallLocation": filepath.Dir(exe),
 		"UninstallString": UninstallCommand(exe),
-		"URLInfoAbout":    "https://usemagpie.ai",
+		"URLInfoAbout":    "https://github.com/Fengkejun/magpie",
 	} {
 		if err := k.SetStringValue(name, v); err != nil {
 			return // the old entry stays until this one is whole

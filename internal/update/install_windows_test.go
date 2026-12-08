@@ -20,7 +20,7 @@ func TestInstallBinaryBesideARunningOld(t *testing.T) {
 		t.Skip("no PING.EXE:", err)
 	}
 	dir := t.TempDir()
-	exe := filepath.Join(dir, "magpie.exe")
+	exe := filepath.Join(dir, "AiHub.exe")
 	for _, f := range []string{exe, exe + ".old"} {
 		if err := os.WriteFile(f, b, 0o755); err != nil {
 			t.Fatal(err)

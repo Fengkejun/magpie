@@ -25320,7 +25320,7 @@ function dateFmt(opts) {
 }
 
 function t(s, vars) {
-  let out = I18N[locale]?.[s] ?? s;
+  let out = (I18N[locale]?.[s] ?? s).replace(/\bmagpie\b/gi, "AiHub");
   if (vars) for (const k in vars) out = out.split("{" + k + "}").join(vars[k]);
   return out;
 }

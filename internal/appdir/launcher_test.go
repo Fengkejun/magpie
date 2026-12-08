@@ -18,25 +18,25 @@ func TestLauncherNamesTheProfilesLink(t *testing.T) {
 	}
 	store := filepath.ToSlash(filepath.Join(root, "store")) + "/"
 	pkg := filepath.Join(root, "store", "abc-magpie-0.1.4674")
-	real := filepath.Join(pkg, "libexec", "magpie", "magpie")
-	wrapper := filepath.Join(pkg, "bin", "magpie")
-	app := filepath.Join(pkg, "Applications", "magpie.app", "Contents", "MacOS", "magpie")
+	real := filepath.Join(pkg, "libexec", "aihub", "aihub")
+	wrapper := filepath.Join(pkg, "bin", "aihub")
+	app := filepath.Join(pkg, "Applications", "magpie.app", "Contents", "MacOS", "aihub")
 	for _, f := range []string{real, wrapper, app} {
 		write(t, f)
 	}
 	// a profile is a store path of links, and the profile's name a link to it
 	env := filepath.Join(root, "store", "def-profile")
-	link(t, wrapper, filepath.Join(env, "bin", "magpie"))
+	link(t, wrapper, filepath.Join(env, "bin", "aihub"))
 	link(t, filepath.Join(pkg, "Applications"), filepath.Join(env, "Applications"))
 	profile := filepath.Join(root, "home", ".nix-profile")
 	link(t, env, profile)
 	// another magpie on the PATH, a copy install.sh put there
-	other := filepath.Join(root, "home", ".local", "bin", "magpie")
+	other := filepath.Join(root, "home", ".local", "bin", "aihub")
 	write(t, other)
 	stores := []string{store}
 
-	byProfile := filepath.Join(profile, "bin", "magpie")
-	candidates := []string{other, filepath.Join(env, "bin", "magpie"), byProfile}
+	byProfile := filepath.Join(profile, "bin", "aihub")
+	candidates := []string{other, filepath.Join(env, "bin", "aihub"), byProfile}
 	if got := launcher(real, wrapper, candidates, stores); got != byProfile {
 		t.Fatalf("the wrapper with a profile: %q, want %q", got, byProfile)
 	}
@@ -46,7 +46,7 @@ func TestLauncherNamesTheProfilesLink(t *testing.T) {
 	}
 	// no wrapper named: the running file, when it is in a store (the Mac's
 	// app, whose bin/magpie is a link to its program)
-	appLink := filepath.Join(profile, "Applications", "magpie.app", "Contents", "MacOS", "magpie")
+	appLink := filepath.Join(profile, "Applications", "magpie.app", "Contents", "MacOS", "aihub")
 	if got := launcher(app, "", []string{appLink, byProfile}, stores); got != appLink {
 		t.Fatalf("the Mac's app: %q, want %q", got, appLink)
 	}
@@ -57,7 +57,7 @@ func TestLauncherNamesTheProfilesLink(t *testing.T) {
 		}
 	}
 	// a wrapper out of any store stays put already
-	stable := filepath.Join(root, "opt", "magpie")
+	stable := filepath.Join(root, "opt", "aihub")
 	write(t, stable)
 	if got := launcher(real, stable, candidates, stores); got != stable {
 		t.Fatalf("a stable wrapper: %q", got)
@@ -73,7 +73,7 @@ func write(t *testing.T, p string) {
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(p, []byte("magpie"), 0o755); err != nil {
+	if err := os.WriteFile(p, []byte("aihub"), 0o755); err != nil {
 		t.Fatal(err)
 	}
 }

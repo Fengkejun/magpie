@@ -91,7 +91,7 @@ func TestInstalledAppsEntryIsNoOtherPackages(t *testing.T) {
 			t.Errorf("Publisher %q is another magpie's in winget", Publisher)
 		}
 	}
-	if !strings.EqualFold(LegacyProductCode, "magpie") {
-		t.Errorf("LegacyProductCode = %q: the entry older magpies wrote is magpie", LegacyProductCode)
+	if strings.EqualFold(LegacyProductCode, "magpie") || strings.EqualFold(LegacyProductCode, "ai.usemagpie.magpie") {
+		t.Errorf("LegacyProductCode = %q: AiHub must never remove Magpie's uninstall entry", LegacyProductCode)
 	}
 }

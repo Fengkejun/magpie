@@ -2798,7 +2798,7 @@ func CheckProxy(p string) error {
 
 // DefaultPort is the gateway's port unless Settings or MAGPIE_ADDR say
 // another.
-const DefaultPort = 3425
+const DefaultPort = 3435
 
 // CheckPort says what is wrong with a port for the gateway: one from 1024
 // to 65535 (below that a system wants an administrator to listen on it),
@@ -2814,6 +2814,9 @@ func CheckPort(p int) error {
 // else the port Settings has, on loopback (Magic_zero on Discord: 3425 was
 // taken, and a port of one's own is easier to tell apart).
 func GatewayAddr() string {
+	if a := os.Getenv("AIHUB_ADDR"); a != "" {
+		return a
+	}
 	if a := os.Getenv("MAGPIE_ADDR"); a != "" {
 		return a
 	}

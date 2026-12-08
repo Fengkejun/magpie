@@ -45,13 +45,16 @@ import (
 // Site is magpie's home; its /api/latest is the update feed.
 const Site = "https://usemagpie.ai"
 
-// Feed is where the newest release is described. MAGPIE_UPDATE_FEED points
-// it elsewhere, for testing an update against a local server.
+// Feed is opt-in for AiHub: an upstream Magpie release would replace the
+// product. Keep the legacy explicit override for development compatibility.
 func Feed() string {
+	if f := os.Getenv("AIHUB_UPDATE_FEED"); f != "" {
+		return f
+	}
 	if f := os.Getenv("MAGPIE_UPDATE_FEED"); f != "" {
 		return f
 	}
-	return siteFeed
+	return ""
 }
 
 // Release is one published version.
@@ -164,6 +167,9 @@ func LatestStable(ctx context.Context) (*Release, error) {
 // latestAt is channel's release ("" every version) from feed, which asks
 // for it, or from GitHub as Settings' update source says (fallback.go).
 func latestAt(ctx context.Context, feed, lang, channel string) (*Release, error) {
+	if feed == "" || strings.HasPrefix(feed, "?") {
+		return nil, errors.New("AiHub release updates are not configured")
+	}
 	if githubOnly() {
 		return githubLatest(ctx, lang, channel)
 	}

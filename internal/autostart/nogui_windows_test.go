@@ -75,7 +75,7 @@ func running(path string) { executable = func() (string, error) { return path, n
 func TestAnyBuildNamesTheAppInTheRunKey(t *testing.T) {
 	sandboxRun(t)
 	dir := filepath.Join(t.TempDir(), "My Programs", "magpie")
-	app, cli := filepath.Join(dir, "magpie.exe"), filepath.Join(dir, "magpie-cli.exe")
+	app, cli := filepath.Join(dir, "AiHub.exe"), filepath.Join(dir, "AiHub-cli.exe")
 	fakePE(t, app, pe.IMAGE_SUBSYSTEM_WINDOWS_GUI)
 	fakePE(t, cli, pe.IMAGE_SUBSYSTEM_WINDOWS_CUI)
 	want := `"` + app + `" tray`
@@ -104,7 +104,7 @@ func TestAnyBuildNamesTheAppInTheRunKey(t *testing.T) {
 	}
 
 	// magpie-cli.exe kept in a folder of its own names the app installed
-	elsewhere := filepath.Join(t.TempDir(), "tools", "magpie-cli.exe")
+	elsewhere := filepath.Join(t.TempDir(), "tools", "AiHub-cli.exe")
 	fakePE(t, elsewhere, pe.IMAGE_SUBSYSTEM_WINDOWS_CUI)
 	running(elsewhere)
 	guiBuild = false
@@ -121,7 +121,7 @@ func TestAnyBuildNamesTheAppInTheRunKey(t *testing.T) {
 
 	// with no app to name (a magpie.exe that is a terminal build renamed
 	// isn't one), it says so and writes nothing
-	renamed := filepath.Join(t.TempDir(), "magpie.exe")
+	renamed := filepath.Join(t.TempDir(), "AiHub.exe")
 	fakePE(t, renamed, pe.IMAGE_SUBSYSTEM_WINDOWS_CUI)
 	installedApp = func() string { return renamed }
 	if err := Set(true); !errors.Is(err, ErrNoApp) {
@@ -137,10 +137,10 @@ func TestAnyBuildNamesTheAppInTheRunKey(t *testing.T) {
 func TestRefreshRepairsATerminalBuildsRunValue(t *testing.T) {
 	sandboxRun(t)
 	dir := filepath.Join(t.TempDir(), "My Programs", "magpie")
-	app, cli := filepath.Join(dir, "magpie.exe"), filepath.Join(dir, "magpie-cli.exe")
+	app, cli := filepath.Join(dir, "AiHub.exe"), filepath.Join(dir, "AiHub-cli.exe")
 	fakePE(t, app, pe.IMAGE_SUBSYSTEM_WINDOWS_GUI)
 	fakePE(t, cli, pe.IMAGE_SUBSYSTEM_WINDOWS_CUI)
-	otherApp := filepath.Join(t.TempDir(), "magpie.exe")
+	otherApp := filepath.Join(t.TempDir(), "AiHub.exe")
 	fakePE(t, otherApp, pe.IMAGE_SUBSYSTEM_WINDOWS_GUI)
 	// a real console program's bytes: the test's own
 	own, err := os.Executable()
@@ -148,7 +148,7 @@ func TestRefreshRepairsATerminalBuildsRunValue(t *testing.T) {
 		t.Fatal(err)
 	}
 	// unquoted, as one written by hand would be: a folder with no spaces
-	plain := filepath.Join(t.TempDir(), "magpie-cli.exe")
+	plain := filepath.Join(t.TempDir(), "AiHub-cli.exe")
 	fakePE(t, plain, pe.IMAGE_SUBSYSTEM_WINDOWS_CUI)
 	running(app)
 	guiBuild = true

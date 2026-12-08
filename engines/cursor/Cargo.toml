@@ -1,0 +1,10 @@
+[workspace]
+members = ["server", "crates/semble-core"]
+resolver = "2"
+
+[profile.dev]
+debug = 1
+incremental = false
+
+[profile.dev.package."*"]
+debug = 0

@@ -81,8 +81,8 @@ func writeFile(t *testing.T, path string, b []byte) {
 func TestShowsTray(t *testing.T) {
 	dir := t.TempDir()
 	at := func(name string) string { return filepath.Join(dir, name) }
-	fakePE(t, at("magpie.exe"), pe.IMAGE_SUBSYSTEM_WINDOWS_GUI)
-	fakePE(t, at("magpie-cli.exe"), pe.IMAGE_SUBSYSTEM_WINDOWS_CUI)
+	fakePE(t, at("AiHub.exe"), pe.IMAGE_SUBSYSTEM_WINDOWS_GUI)
+	fakePE(t, at("AiHub-cli.exe"), pe.IMAGE_SUBSYSTEM_WINDOWS_CUI)
 	writeFile(t, at("app"), machO(libSys, "/System/Library/Frameworks/Cocoa.framework/Versions/A/Cocoa", webKit))
 	writeFile(t, at("cli"), machO(libSys))
 	writeFile(t, at("universal"), fat(machO(libSys, webKit)))
@@ -92,8 +92,8 @@ func TestShowsTray(t *testing.T) {
 		name         string
 		gui, isKnown bool
 	}{
-		{"magpie.exe", true, true},
-		{"magpie-cli.exe", false, true},
+		{"AiHub.exe", true, true},
+		{"AiHub-cli.exe", false, true},
 		{"app", true, true},
 		{"cli", false, true},
 		{"universal", true, true},
