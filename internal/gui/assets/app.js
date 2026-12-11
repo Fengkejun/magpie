@@ -4423,7 +4423,7 @@ function fit(extra = 0, glide) {
   const n = { agents: extra, art: 0, usage: 0, stats: 0, routing: 0 };
   for (const c of v.children) {
     const cs = getComputedStyle(c), px = cs.display == "none" ? 0 : c.offsetHeight + f(cs.marginTop) + f(cs.marginBottom);
-    const o = { agentsLead: "agents", agents: "agents", panelArt: "art", panelQuota: "usage", panelUsage: "stats", panelRouting: "routing" }[c.id];
+    const o = { agentsLead: "agents", aihubCursorEntry: "agents", agents: "agents", panelArt: "art", panelQuota: "usage", panelUsage: "stats", panelRouting: "routing" }[c.id];
     for (const t in n) if (!o || o == t) n[t] += px;
   }
   const h = Math.ceil(body.clientHeight - v.offsetHeight + f(vs.paddingTop) + f(vs.paddingBottom) + n[n[tab] === undefined ? "agents" : tab]);

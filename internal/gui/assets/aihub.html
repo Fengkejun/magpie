@@ -45,11 +45,11 @@
       <p class="hub-feedback" id="routeStatus" role="status" aria-live="polite"></p>
     </section>
   </form>
-  <section class="hub-section" aria-labelledby="ideTitle">
+  <section class="hub-section" id="cursorSetup" aria-labelledby="ideTitle">
     <div class="hub-section-head"><span class="hub-step">03</span><div><h2 id="ideTitle">让 Agent 和 IDE 接入</h2><p>保存路由后，所有接入的客户端都选择 <strong>AiHub Auto</strong>。</p></div></div>
     <div class="hub-client"><div><h3>Codex、Antigravity 与其他客户端</h3><p>在工作台的 Agents 页面选择已安装的客户端，并将模型设为 AiHub Auto。可自定义地址的客户端也可以连接上方本机网关。</p></div><a class="hub-secondary" href="/?view=agents">打开 Agents</a></div>
-    <div class="hub-client"><div><h3>Cursor 桌面版</h3><p>使用随包附带的协议适配引擎。先准备证书，再按提示信任证书并连接。连接或断开时可能重启 Cursor，请先保存工作。</p></div></div>
-    <div class="hub-actions"><button type="button" id="cursorStart">启动适配器</button><button type="button" id="cursorCert" disabled>准备证书</button><button type="button" id="cursorEnable" disabled>连接 Cursor</button><button type="button" id="cursorDisable" disabled>断开 Cursor</button><button type="button" id="cursorStop" disabled>停止适配器</button><button type="button" id="cursorRefresh">刷新状态</button></div>
+    <div class="hub-client"><div><h3>Cursor 桌面版</h3><p>使用随包附带的协议适配引擎，与 Agents 页面的 Cursor CLI 分开配置。先保存上方自动路由，再启动适配器、准备证书并连接。连接或断开时可能重启 Cursor，请先保存工作。</p></div></div>
+    <div class="hub-actions"><button type="button" id="cursorStart" disabled>启动适配器</button><button type="button" id="cursorCert" disabled>准备证书</button><button type="button" id="cursorEnable" disabled>连接 Cursor</button><button type="button" id="cursorDisable" disabled>断开 Cursor</button><button type="button" id="cursorStop" disabled>停止适配器</button><button type="button" id="cursorRefresh">刷新状态</button></div>
     <p class="hub-feedback" id="cursorStatus" role="status" aria-live="polite">适配器尚未启动。</p>
     <pre class="hub-command" id="certCommand" hidden></pre>
   </section>

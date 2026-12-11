@@ -6006,6 +6006,13 @@ body.window .row.agent .who.with-models { flex-wrap: wrap; row-gap: 0; }
 /* the rows drawn again under the line said beneath each name had WebKit's
    scroll anchoring move the list a few px before the page was held back
    (claude-direct.test.cjs); the page holds the reader itself */
+#aihubCursorEntry { flex-wrap: wrap; gap: 12px; }
+#aihubCursorEntry > .who { flex: 1 1 220px; }
+#aihubCursorEntry > a { flex: none; }
+body.panel #aihubCursorEntry { order: 1; }
+body.panel #aihubCursorEntry > .who { flex-basis: auto; }
+body.panel #aihubCursorEntry .sub { display: none; }
+body.panel[data-ptab]:not([data-ptab="agents"]) #aihubCursorEntry { display: none; }
 #view-agents { overflow-anchor: none; }
 body.window .row.agent > .ag-conn { margin-left: 12px; align-self: center; cursor: pointer; }
 /* a row whose CLI is gone (#2177) has no pickers: its switch, while it is

@@ -27,7 +27,7 @@ func aihubRoutes(mux *http.ServeMux) {
 			}
 		case "stop":
 			err = aihub.StopCursor(r.Context())
-			state = json.RawMessage("{}")
+			state = json.RawMessage(`{"running":false}`)
 		default:
 			state, err = aihub.CursorAction(r.Context(), action)
 		}

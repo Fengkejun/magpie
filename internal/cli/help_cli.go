@@ -34,6 +34,8 @@ func helpAsked(args []string) bool {
 func helpFor(args []string) string {
 	cmd := args[0]
 	switch cmd {
+	case "setup":
+		return aihubSetupUsage
 	case "-h", "--help", "help":
 		return usage
 	case "model":

@@ -24,8 +24,8 @@ func init() {
 	for _, f := range strings.Fields(`
 		--about --access-only --account --accounts --addr --agent --agent-settings --all
 		--amount --as --audience --author --balance --by --cache-reads --cap --card
-		--careful --claim --clear --codex --confirm --context --cost --csv --ctx
-		--data-after --days --default --description --effort --efforts --email
+		--careful --claim --classifier --clear --codex --confirm --context --cost --csv --ctx
+		--data-after --days --default --description --discover --effort --efforts --email --fast
 		--environment --error --expiring --expiring-remove --file --find --folder
 		--follow --for --force --format --from --full --gateway --gone --help --home
 		--host --images --issuer --json --keep-data --keep-files --key --key-env --lan
@@ -36,8 +36,8 @@ func init() {
 		--out --output --over --owner --path --provider --provider-picks --proxy --quiet
 		--read-only --reasoning --reasoning-override --ref --refill --replace-edits
 		--repo --reset --seconds --sessions --settings --show-new --sign-ins --stdin
-		--stop --stop-at --text --tier --timeout --title --tls-cert --tls-key --to
-		--tokens --ttl --unlisted --version --vision --wait --web --window --workspace
+		--stop --stop-at --strong --text --tier --timeout --title --tls-cert --tls-key --to
+		--tokens --ttl --unlisted --url --version --vision --wait --web --window --workspace
 		--yes
 		-Embedding -a -d -e -f -h -j -key -m -n -o -q -r -v -y`) {
 		knownFlags[f] = true

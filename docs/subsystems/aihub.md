@@ -23,7 +23,31 @@ remains a legacy development override. A loopback upstream pointing to the
 gateway or adapter port is rejected. Redirected catalogs are not followed with
 credentials. Catalog output and errors contain no pool key.
 
+`AiHub-cli.exe setup` reads the same pool with `--discover` or saves the explicit
+model choices with `--strong`, `--fast` and optional `--classifier`. It reads the
+key from `AIHUB_BYOK_KEY` or `--key-env`. Help and unknown flags use the common
+command guards before any pool access; positional arguments are refused before
+querying the pool or saving configuration.
+
 ## Cursor desktop adapter
+
+The Agents page links **Cursor desktop** to `/aihub.html#cursorSetup` separately
+from Cursor CLI, whose native-only entry does not configure the desktop IDE.
+The tray panel keeps just the desktop name and setup link on one row after the
+existing agent controls, so their expanded settings stay in place. The full
+explanation stays in the window, and other panel tabs reserve no space for it.
+Opening the setup page reads the routing and adapter status without starting the
+adapter. A stopped or exited managed child returns `{"running":false}` for
+status; certificate and connection actions still require a running child.
+Start stays unavailable until AiHub Auto is saved and adapter status is known.
+An unreadable or unrecognized status remains unknown, including after routing
+is saved; only refresh is offered until a valid status read succeeds. Routing
+metadata and adapter status load independently, so a metadata failure cannot
+block a running adapter's disconnect, and a late metadata read cannot overwrite
+routing saved on the page. Stop returns the same explicit `{"running":false}`
+state as a stopped status read. Failed actions re-read the adapter state before
+restoring controls. Certificate preparation and operations that may restart
+Cursor ask for confirmation before sending the request.
 
 [Supervisor](../../internal/aihub/cursor.go) starts engines/aihub-cursor.exe only
 on explicit request, binds loopback 3436, and gives the child an independent data
@@ -66,3 +90,14 @@ validation and real gateway routing with fixture inference. GUI tests cover the
 assistant's routes and framed-page guard. TestNativeAdapterLifecycle is an opt-in
 packaged engine check; TestMain isolates HOME, APPDATA and agent folders.
 It verifies management authentication, idempotent configuration and shutdown.
+
+`go test -tags nogui ./internal/aihub` covers stopped/exited status without
+changing process ownership. `go test -tags nogui ./internal/cli -run
+'Test(AiHub|EveryRoute|HelpOnEveryCommandDoesNothing|EveryCommandRefusesUnknownFlags)'`
+covers setup arguments and the route/command guards. With Playwright available,
+`node --test internal/gui/tests/aihub-cursor-setup.test.cjs` covers the desktop
+entry in all five workbench languages and wide/narrow layouts, panel sizing,
+explicit setup/confirmation, unknown status, delayed metadata and failed-action
+recovery in Chromium and WebKit. Its APIs are fixtures and never touch trust
+stores or a live IDE. `AIHUB_BEFORE_FIX=1` serves the committed pre-fix setup
+assets to demonstrate the original UI regressions.

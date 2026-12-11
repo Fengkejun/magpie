@@ -439,9 +439,6 @@ func servesPages(args []string) bool {
 }
 
 func run(args []string) error {
-	if len(args) > 0 && args[0] == "setup" {
-		return aihubSetup(args[1:])
-	}
 	// a command that saved a provider or a group ends with the agents'
 	// files written, which its save no longer waits for; and a test's run
 	// leaves catalog.Changed as it found it
@@ -487,6 +484,8 @@ func run(args []string) error {
 	// (#7146)
 	if len(args) > 0 {
 		switch args[0] {
+		case "setup":
+			return aihubSetup(args[1:])
 		case "-v", "--version", "version":
 			fmt.Println("magpie", version)
 			return nil

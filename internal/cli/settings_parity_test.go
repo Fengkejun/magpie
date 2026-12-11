@@ -180,6 +180,7 @@ const (
 
 // cliForRoute is the command that does what a route does, as `magpie …`.
 var cliForRoute = map[string]string{
+	"POST /api/aihub/pool/{action}":        "magpie setup", // --discover reads models; without it, saves AiHub Auto
 	"GET /api/claude/screens":              "magpie claude-code screen",
 	"GET /api/agent-models/{id}":           "magpie models",
 	"POST /api/agents/uninstall/{id}":      "magpie agents uninstall",
@@ -256,6 +257,8 @@ var cliForRoute = map[string]string{
 }
 
 var notYet = map[string]string{
+	"GET /api/aihub":                             W,  // aihub.go: the setup assistant's gateway address and saved-routing indicator
+	"POST /api/aihub/cursor/{action}":            A,  // aihub.go: manages the desktop-owned adapter, certificate trust and IDE connection; no CLI yet
 	"POST /api/agent-fast":                       A,  // agent_models.go
 	"POST /api/agent-models/{id}":                A,  // agent_models.go
 	"GET /api/agents-off":                        A,  // agents_off.go

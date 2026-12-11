@@ -215,10 +215,16 @@ func CursorAction(ctx context.Context, action string) (json.RawMessage, error) {
 	cursorProcess.Lock()
 	defer cursorProcess.Unlock()
 	if cursorProcess.cmd == nil {
+		if action == "status" {
+			return json.RawMessage(`{"running":false}`), nil
+		}
 		return nil, errors.New("start AiHub's Cursor adapter first")
 	}
 	select {
 	case <-cursorProcess.done:
+		if action == "status" {
+			return json.RawMessage(`{"running":false}`), nil
+		}
 		return nil, errors.New("Cursor adapter has exited; start it again")
 	default:
 	}
